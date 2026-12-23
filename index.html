@@ -1099,7 +1099,7 @@ AS={
 /* ---- gate screens ---- */
 const G=h=>{$("#gate-card").innerHTML=h;$("#gate").hidden=false;$("#appwrap").hidden=true};
 const gmsg=(t,ok)=>{const m=$("#g-msg");if(m){m.textContent=t;m.classList.toggle("ok",!!ok)}};
-const AUTHERR=c=>({"auth/invalid-email":"Email 格式不正確。","auth/missing-password":"請輸入密碼。","auth/weak-password":"密碼至少要 6 個字元。","auth/email-already-in-use":"這個 Email 已經註冊過了，請直接登入。","auth/invalid-credential":"Email 或密碼不正確。","auth/wrong-password":"Email 或密碼不正確。","auth/user-not-found":"找不到這個帳號，請先註冊。","auth/too-many-requests":"嘗試太多次，請稍後再試。","auth/popup-closed-by-user":"登入視窗已關閉。","auth/network-request-failed":"網路連線失敗，請檢查網路後再試。","auth/unauthorized-domain":"這個網址還沒加入 Firebase 的授權網域。"}[c]||"發生錯誤，請稍後再試。");
+const AUTHERR=c=>({"auth/invalid-email":"Email 格式不正確。","auth/missing-password":"請輸入密碼。","auth/weak-password":"密碼至少要 6 個字元。","auth/email-already-in-use":"這個 Email 已經註冊過了，請直接登入。","auth/invalid-credential":"Email 或密碼不正確。","auth/wrong-password":"Email 或密碼不正確。","auth/user-not-found":"找不到這個帳號，請先註冊。","auth/too-many-requests":"嘗試太多次，請稍後再試。","auth/popup-closed-by-user":"登入視窗已關閉。","auth/network-request-failed":"網路連線失敗，請檢查網路後再試。","auth/unauthorized-domain":"這個網址還沒加入 Firebase 的授權網域。"}[c]||"發生錯誤，請稍後再試。（代碼："+(c||"unknown")+"）");
 let gateMode="login";
 function gateLogin(){
   G(`<div class="eyebrow">MEMBERS ONLY</div><h1>${esc(SITE_NAME)}</h1><p>這是會員專屬的資源庫，請先登入。新朋友請註冊並送出申請，審核通過後就能瀏覽。</p>
