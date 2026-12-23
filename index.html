@@ -470,7 +470,7 @@ const D={},loaded={};COLS.forEach(c=>{D[c]=[];loaded[c]=false});
 let SITE={},DB=null,AS=null,dbState="loading",canEdit=false;
 
 const $=s=>document.querySelector(s);
-const URL=s=>{const m=String(s||"").match(/https?:\/\/[^\s"<>「」【】，。、]+/);return m?m[0]:""};
+const findLink=s=>{const m=String(s||"").match(/https?:\/\/[^\s"<>「」【】，。、]+/);return m?m[0]:""};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const lines=s=>String(s??"").split("\n").map(x=>x.trim()).filter(Boolean);
 const byO=(a,b)=>(a.o??999)-(b.o??999);
@@ -480,7 +480,7 @@ const back=(to="home",l="← 返回資源庫首頁")=>`<button class="back" data
 const edBtn=(col,id)=>`<button class="btn ed" data-edit="${col}" data-id="${id}">✎ 編輯</button><button class="btn ed del" data-del="${col}" data-id="${id}">刪除</button>`;
 const addBtn=(col,label,preset)=>`<button class="btn ed add" data-edit="${col}" ${preset?`data-preset="${esc(JSON.stringify(preset))}"`:""}>＋ ${label}</button>`;
 const exTag=d=>d.ex?`<span class="tag">範例</span>`:"";
-const linkOut=u=>URL(u)?`<a href="${esc(URL(u))}" target="_blank" rel="noopener">開啟連結 ↗</a>`:"";
+const linkOut=u=>findLink(u)?`<a href="${esc(findLink(u))}" target="_blank" rel="noopener">開啟連結 ↗</a>`:"";
 const isPdf=f=>(f.type||"").includes("pdf");
 const gallery=(files,title,big)=>files&&files.length?`<div class="gal${big?" big":""}">${files.map((f,i)=>{const no=String(i+1).padStart(2,"0"),cap=f.cap?`${no}｜${esc(f.cap)}`:no;
   return isPdf(f)
@@ -494,7 +494,7 @@ const vendorCard=v=>`<div class="box"><div class="row"><h3>${esc(v.n)}</h3><div 
    ${v.note?`<p class="vnote">✏️${esc(v.note.trim())}</p>`:""}
    ${lines(v.ship).length?`<div class="vship"><h4>🚛運費</h4><ul>${lines(v.ship).map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`:""}
    ${(v.person||v.phone||v.line||v.contact)?`<dl class="kv" style="margin:0">${kvRow("聯絡人",v.person)}${kvRow("電話",v.phone)}${kvRow("LINE ID",v.line)}${kvRow("聯絡",v.contact)}</dl>`:""}
-   ${URL(v.link)?`<div><a class="vbtn" href="${esc(URL(v.link))}" target="_blank" rel="noopener">聯絡${esc(v.n.replace(/(純淨保養|保養品?|醫材行|有限公司|公司)$/,"")||v.n)}${/line\.me|lin\.ee/i.test(URL(v.link))?" LINE":" ↗"}</a></div>`:""}
+   ${findLink(v.link)?`<div><a class="vbtn" href="${esc(findLink(v.link))}" target="_blank" rel="noopener">聯絡${esc(v.n.replace(/(純淨保養|保養品?|醫材行|有限公司|公司)$/,"")||v.n)}${/line\.me|lin\.ee/i.test(findLink(v.link))?" LINE":" ↗"}</a></div>`:""}
    ${gallery(v.files,v.n)}</div>`;
 const refCard=r=>{const cols=(r.cols||"品牌｜折數參考").split(/[｜|]/);const rows=lines(r.rows).map(l=>l.split(/[｜|]/));
   return `<section class="refsec"><div class="row"><h2>${esc(r.t)}</h2><span class="acts">${edBtn("refs",r.id)}</span></div>
@@ -506,7 +506,7 @@ const refCard=r=>{const cols=(r.cols||"品牌｜折數參考").split(/[｜|]/);c
 const prodCard=x=>{const f=(x.files||[]).find(f=>!isPdf(f));const n=(x.files||[]).length;
   return `<article class="pcard">${f?`<a class="pimg" href="#" data-imgh="${esc(f.id)}" target="_blank" rel="noopener" data-lb="${esc(f.id)}" data-cap="${esc(x.name)}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="${esc(f.id)}" alt="${esc(x.name)}" loading="lazy">${n>1?`<span class="pmore">${n} 張</span>`:""}</a>`:`<div class="pimg pnone">${esc((x.name||"").slice(0,2))}</div>`}
   <div class="pbody"><h4>${esc(x.name)}</h4>${x.price?`<div class="pprice">${esc(x.price)}</div>`:""}${x.note?`<p class="pnote">${esc(x.note)}</p>`:""}
-  ${URL(x.link)?`<a class="pbtn" href="${esc(URL(x.link))}" target="_blank" rel="noopener">🛒 ${esc(x.linkLabel||"查看商品")} ↗</a>`:""}
+  ${findLink(x.link)?`<a class="pbtn" href="${esc(findLink(x.link))}" target="_blank" rel="noopener">🛒 ${esc(x.linkLabel||"查看商品")} ↗</a>`:""}
   <span class="acts">${edBtn("products",x.id)}</span></div></article>`};
 const refImgs=t=>{const fs=(t.files||[]).filter(f=>!isPdf(f));return fs.length?`<div class="refimg">${fs.map(f=>`<a class="ri" href="#" data-imgh="${esc(f.id)}" target="_blank" rel="noopener" data-lb="${esc(f.id)}" data-cap="${esc(t.name+(f.cap?"｜"+f.cap:""))}"><span class="ri-box"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-img="${esc(f.id)}" alt="${esc(t.name)}" loading="lazy"></span><small>${esc(f.cap||"款式參考")}・點圖放大</small></a>`).join("")}</div>`:""};
 const gsort=(gc,list)=>{const o=SITE.gord||{};return list.map((g,i)=>[g,i]).sort((a,b)=>((o[gc+"::"+a[0]]??999)-(o[gc+"::"+b[0]]??999))||a[1]-b[1]).map(x=>x[0])};
@@ -570,7 +570,7 @@ function emptyMsg(c){
 const notesFor=(page,style)=>D.notes.filter(n=>n.page===page).map(n=>style==="list"
   ?`<div class="box"><div class="row"><h3>${esc(n.t)}</h3>${edBtn("notes",n.id)}</div><ul class="clean">${lines(n.body).map(l=>`<li>${esc(l)}</li>`).join("")}</ul>${n.hl?`<blockquote class="hl">${esc(n.hl)}</blockquote>`:""}${noteExtra(n)}</div>`
   :`<div class="tip"><div class="row"><h3>${esc(n.t)}</h3>${edBtn("notes",n.id)}</div>${lines(n.body).map(l=>`<p>${esc(l)}</p>`).join("")}${n.hl?`<blockquote class="hl hl-in">${esc(n.hl)}</blockquote>`:""}${noteExtra(n)}</div>`).join("");
-const noteExtra=n=>`${URL(n.link)?`<div><a class="pbtn" href="${esc(URL(n.link))}" target="_blank" rel="noopener">${esc(n.linkLabel||"開啟連結")} ↗</a></div>`:""}${gallery(n.files,n.t)}`;
+const noteExtra=n=>`${findLink(n.link)?`<div><a class="pbtn" href="${esc(findLink(n.link))}" target="_blank" rel="noopener">${esc(n.linkLabel||"開啟連結")} ↗</a></div>`:""}${gallery(n.files,n.t)}`;
 
 const RES=()=>RESB().map(r=>({...r,t:SITE["c_"+r.id+"_t"]||r.t,d:SITE["c_"+r.id+"_d"]||r.d,cat:SITE["c_"+r.id+"_cat"]||""})).concat(D.pages.map(pg=>({id:"p_"+pg.id,t:pg.t,d:pg.d||"",cat:pg.cat||"",m:pg.m||`${D.notes.filter(n=>n.page==="pg_"+pg.id).length} 則內容`,nav:""})));
 const RESB=()=>[
@@ -664,9 +664,9 @@ V.vendors=()=>`<div class="wrap view">${back()}
  <section class="refsec">
   <div class="row"><h2>${esc(SITE.commTitle||"熱蠟同行常用社群")}</h2><button class="btn ed" data-edit="sitec">✎ 編輯社群區說明</button></div>
   ${SITE.commIntro?`<p class="pl" style="margin:0">${esc(SITE.commIntro)}</p>`:""}
-  ${D.comms.map(c=>{const lab=c.label||(/line\.me|lin\.ee/i.test(URL(c.link))?"前往 LINE 社群":/facebook|fb\.com/i.test(URL(c.link))?"前往 Facebook 社團":/instagram/i.test(URL(c.link))?"前往 Instagram":"前往連結");
+  ${D.comms.map(c=>{const lab=c.label||(/line\.me|lin\.ee/i.test(findLink(c.link))?"前往 LINE 社群":/facebook|fb\.com/i.test(findLink(c.link))?"前往 Facebook 社團":/instagram/i.test(findLink(c.link))?"前往 Instagram":"前往連結");
     const inner=`<b>${esc(c.name)}</b><small>${esc(lab)}</small>`;
-    return `<div class="comm">${URL(c.link)?`<a class="comm-a" href="${esc(URL(c.link))}" target="_blank" rel="noopener">${inner}</a>`:`<span class="comm-a">${inner}</span>`}<span class="acts">${edBtn("comms",c.id)}</span></div>`}).join("")||`<div class="empty">還沒有社群連結。${canEdit?"按「編輯」新增。":""}</div>`}
+    return `<div class="comm">${findLink(c.link)?`<a class="comm-a" href="${esc(findLink(c.link))}" target="_blank" rel="noopener">${inner}</a>`:`<span class="comm-a">${inner}</span>`}<span class="acts">${edBtn("comms",c.id)}</span></div>`}).join("")||`<div class="empty">還沒有社群連結。${canEdit?"按「編輯」新增。":""}</div>`}
   ${addBtn("comms","新增社群")}
  </section>
  ${HS("vendorlist","實際叫貨廠商","margin-top:12px")}
@@ -697,7 +697,7 @@ V.tools=()=>{
    ${bt?`<div><button class="cta" data-scroll="prods">${esc(bt)}</button></div>`:""}
    ${nt?`<p class="small" style="margin:0">${esc(nt)}</p>`:""}
    <div class="chkcount" id="tool-count"></div></section>`})()}
- ${groups.map((g,gi)=>`<div class="box"><div class="hrow"><h3 class="chkg"><span class="gno">${gi<20?String.fromCharCode(0x2460+gi):(gi+1)+"."}</span>${esc(g)}</h3><span class="acts"><button class="btn ed" data-edit="grp" data-id="${esc("tools::"+g)}">✎ 編輯標題與說明</button>${addBtn("tools","新增項目",{g})}</span></div><div>${D.tools.filter(t=>(t.g||"其他")===g).map(t=>`<div class="check"><input type="checkbox" id="tk-${t.id}" data-k="${t.id}"><span><label for="tk-${t.id}">${esc(t.name)}</label>${t.note?`<small style="white-space:pre-line">${esc(t.note)}</small>`:""}${URL(t.link)?`<a class="pbtn" href="${esc(URL(t.link))}" target="_blank" rel="noopener">🛒 ${esc(t.linkLabel||"查看商品")} ↗</a>`:""}</span><span class="acts">${edBtn("tools",t.id)}</span>${refImgs(t)}</div>`).join("")}</div>${(SITE.gdesc||{})["tools::"+g]?`<p class="gdesc">${esc(SITE.gdesc["tools::"+g])}</p>`:""}</div>`).join("")||emptyMsg("tools")}
+ ${groups.map((g,gi)=>`<div class="box"><div class="hrow"><h3 class="chkg"><span class="gno">${gi<20?String.fromCharCode(0x2460+gi):(gi+1)+"."}</span>${esc(g)}</h3><span class="acts"><button class="btn ed" data-edit="grp" data-id="${esc("tools::"+g)}">✎ 編輯標題與說明</button>${addBtn("tools","新增項目",{g})}</span></div><div>${D.tools.filter(t=>(t.g||"其他")===g).map(t=>`<div class="check"><input type="checkbox" id="tk-${t.id}" data-k="${t.id}"><span><label for="tk-${t.id}">${esc(t.name)}</label>${t.note?`<small style="white-space:pre-line">${esc(t.note)}</small>`:""}${findLink(t.link)?`<a class="pbtn" href="${esc(findLink(t.link))}" target="_blank" rel="noopener">🛒 ${esc(t.linkLabel||"查看商品")} ↗</a>`:""}</span><span class="acts">${edBtn("tools",t.id)}</span>${refImgs(t)}</div>`).join("")}</div>${(SITE.gdesc||{})["tools::"+g]?`<p class="gdesc">${esc(SITE.gdesc["tools::"+g])}</p>`:""}</div>`).join("")||emptyMsg("tools")}
  ${D.tools.length?`<div class="hrow chkhlrow"><span></span><button class="btn ed" data-edit="sitechkhl">✎ ${SITE.chkHl?"編輯":"新增"}最下方提醒框</button></div>${SITE.chkHl?`<blockquote class="hl">${esc(SITE.chkHl)}</blockquote>`:""}`:""}
  ${addBtn("tools","新增項目")}
  <div class="row"><span></span><button class="btn" id="tool-reset">清除勾選</button></div>
@@ -733,7 +733,7 @@ V.spaces=()=>{const regions=[...new Set(D.spaces.map(x=>x.region||"其他"))].so
   ${regions.length?`<div class="chips">${["全台",...regions.filter(r=>r!=="全台")].map(r=>`<button class="chip" data-spr="${esc(r)}" aria-pressed="${r===spReg}">${esc(r)}</button>`).join("")}</div>`:""}
  </section>
  ${regions.filter(r=>spReg==="全台"||r===spReg).map(r=>`<section class="regsec"><div class="hrow"><h2 class="regh">${esc(r)}</h2><span class="acts"><button class="btn ed" data-edit="grp" data-id="${esc("spaces::"+r)}">✎ 編輯地區</button>${addBtn("spaces","新增租借管道",{region:r})}</span></div>${D.spaces.filter(x=>(x.region||"其他")===r).map(x=>{const sub=x.note||x.platform||"";const inner=`<b>${esc(x.name)}</b>${sub?`<small>${esc(sub)}</small>`:""}`;
-   return `<div class="comm">${URL(x.link)?`<a class="comm-a" href="${esc(URL(x.link))}" target="_blank" rel="noopener">${inner}</a>`:`<span class="comm-a">${inner}</span>`}<span class="acts">${exTag(x)}${edBtn("spaces",x.id)}</span></div>`}).join("")}</section>`).join("")||emptyMsg("spaces")}
+   return `<div class="comm">${findLink(x.link)?`<a class="comm-a" href="${esc(findLink(x.link))}" target="_blank" rel="noopener">${inner}</a>`:`<span class="comm-a">${inner}</span>`}<span class="acts">${exTag(x)}${edBtn("spaces",x.id)}</span></div>`}).join("")}</section>`).join("")||emptyMsg("spaces")}
  ${addBtn("spaces","新增租借管道")}
  ${notesFor("spaces")}
  ${addBtn("notes","新增筆記",{page:"spaces"})}
@@ -743,7 +743,7 @@ V.spaces=()=>{const regions=[...new Set(D.spaces.map(x=>x.region||"其他"))].so
 V.models=()=>`<div class="wrap view">${back()}
  ${head("MODEL CASTING","模特兒招募","發文社團與招募文案，複製後填妥空格並依實際內容調整。")}
  ${blocksAt("models","top")}
- <div class="box">${HS("groups","模特兒招募社團")}${D.groups.length?`<div class="linklist">${D.groups.map(g=>`<div class="lrow">${URL(g.link)?`<a href="${esc(URL(g.link))}" target="_blank" rel="noopener"><b>${esc(g.name)} ↗</b>${g.note?`<small>${esc(g.note)}</small>`:""}</a>`:`<span style="flex:1"><b>${esc(g.name)}</b></span>`}${edBtn("groups",g.id)}</div>`).join("")}</div>`:`<div class="small">還沒有社團連結。${canEdit?"按「編輯」新增。":""}</div>`}${addBtn("groups","新增社團")}</div>
+ <div class="box">${HS("groups","模特兒招募社團")}${D.groups.length?`<div class="linklist">${D.groups.map(g=>`<div class="lrow">${findLink(g.link)?`<a href="${esc(findLink(g.link))}" target="_blank" rel="noopener"><b>${esc(g.name)} ↗</b>${g.note?`<small>${esc(g.note)}</small>`:""}</a>`:`<span style="flex:1"><b>${esc(g.name)}</b></span>`}${edBtn("groups",g.id)}</div>`).join("")}</div>`:`<div class="small">還沒有社團連結。${canEdit?"按「編輯」新增。":""}</div>`}${addBtn("groups","新增社團")}</div>
  ${HS("recruit","徵選模特文案")}
  ${D.recruit.map(r=>`<div class="box"><div class="row"><h3>${esc(r.t)}</h3><div class="acts">${copyBtn(r.x,"複製招募文案")}${edBtn("recruit",r.id)}</div></div>${r.d?`<div class="small">${esc(r.d)}</div>`:""}<pre class="tpl">${esc(r.x)}</pre></div>`).join("")||emptyMsg("recruit")}
  ${addBtn("recruit","新增文案")}
